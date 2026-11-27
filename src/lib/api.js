@@ -1,5 +1,6 @@
-// Central API base – change to your deployed URL in production
-export const API = import.meta.env.VITE_API_URL || 'http://localhost:4000';
+// In development or when tunneled, relative paths use Vite proxy.
+// Can be overridden with VITE_API_URL for separate production deployments.
+export const API = import.meta.env.VITE_API_URL || '';
 
 function getToken() {
   return localStorage.getItem('cs_token') || '';
