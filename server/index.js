@@ -6,19 +6,25 @@ import jwt from 'jsonwebtoken';
 import { v4 as uuid } from 'uuid';
 import { fileURLToPath } from 'url';
 import { dirname, join } from 'path';
-import { mkdirSync } from 'fs';
+import { existsSync, mkdirSync } from 'fs';
 
 import db from './db.js';
 import { auth, requireRole, JWT_SECRET } from './middleware.js';
 
 const __dir = dirname(fileURLToPath(import.meta.url));
 const uploadsDir = join(__dir, 'uploads');
+const distDir = join(__dir, '../dist');
 mkdirSync(uploadsDir, { recursive: true });
 
 const app = express();
 app.use(cors());
 app.use(express.json({ limit: '10mb' }));
 app.use('/uploads', express.static(uploadsDir));
+
+// Serve built frontend assets in production
+if (existsSync(distDir)) {
+  app.use(express.static(distDir));
+}
 
 const storage = multer.diskStorage({
   destination: uploadsDir,
@@ -235,6 +241,13 @@ app.get('/api/users', auth, requireRole('admin'), (req, res) => {
   const rows = db.prepare('SELECT id, name, email, role, created_at FROM users').all();
   res.json(rows);
 });
+
+// ── Catch-all for SPA React Router (Production) ──────────────────────────────
+if (existsSync(distDir)) {
+  app.get('*', (req, res) => {
+    res.sendFile(join(distDir, 'index.html'));
+  });
+}
 
 const PORT = process.env.PORT || 4000;
 app.listen(PORT, () => console.log(`Server listening on port ${PORT}`));
