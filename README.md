@@ -4,23 +4,54 @@ A civic cleanliness and waste-reporting platform connecting citizens, street cle
 
 ---
 
-## 🚀 Quick Start (One Command)
+## 📋 Prerequisites
 
-To run the entire app (both the backend API and the Vite frontend simultaneously):
+- **Node.js**: v20 or higher (v24 recommended with built-in `node:sqlite`)
+- **npm**: v9 or higher
+- **Git**
+
+---
+
+## 🚀 Getting Started
+
+### 1. Clone the repository
+```bash
+git clone https://github.com/<YOUR-USERNAME>/cleen-street.git
+cd cleen-street
+```
+
+### 2. Run the application
+
+#### Option A — Single Command (Recommended)
+Use the included startup script, which automatically installs any missing dependencies and boots both the backend API and frontend dev server:
 
 ```bash
-cd /home/soumya/Downloads/cleen-street
+chmod +x start.sh
 ./start.sh
 ```
 
-- **Frontend Web App:** [http://localhost:5173](http://localhost:5173)
-- **Backend API & File Server:** [http://localhost:4000](http://localhost:4000)
+#### Option B — Manual Setup (Separate Terminals)
+
+**Terminal 1 (Backend API):**
+```bash
+cd server
+npm install
+npm start
+```
+*Backend runs on: `http://localhost:4000`*
+
+**Terminal 2 (Frontend App):**
+```bash
+npm install
+npm run dev
+```
+*Frontend runs on: `http://localhost:5173`*
 
 ---
 
 ## 🔑 Demo Accounts
 
-Use any of these pre-seeded accounts to explore the different roles:
+The database comes pre-seeded with sample data and accounts for testing all user roles:
 
 | Role | Email | Password | What You Can Do |
 |------|-------|----------|-----------------|
@@ -28,25 +59,40 @@ Use any of these pre-seeded accounts to explore the different roles:
 | **Cleaner** | `cleaner@cleenstreet.com` | `cleaner123` | View open neighborhood tasks, accept jobs, upload after-work cleanup photos |
 | **Admin** | `admin@cleenstreet.com` | `admin123` | View city-wide statistics, assign tasks to cleaners, manage status, delete |
 
+*(You can also click "Register" on the login page to create your own account)*
+
+---
+
+## 🌐 Public Sharing / Tunnels
+
+If you want to expose the application to the internet (e.g. for testing on mobile or sharing with teammates):
+
+```bash
+# Using Cloudflare Tunnels (free, no sign-up needed)
+cloudflared tunnel --url http://localhost:5173
+```
+
+> **Note:** The Vite development server includes a built-in reverse proxy that routes `/api` and `/uploads` directly to the backend server. Anyone accessing your tunnel URL will have full access to authentication, image uploads, and live complaints through a single link.
+
 ---
 
 ## 🛠️ Tech Stack & Architecture
 
 ### Backend (`/server`)
-- **Node.js** with built-in `node:sqlite` database (`cleen.db`)
-- **Express.js** REST API with CORS & file serving
-- **JWT** (JSON Web Tokens) authentication with role-based authorization
-- **Bcrypt** password hashing
-- **Multer** for multipart image uploads (before-photos & cleaner after-photos saved to `/server/uploads`)
-- **Notification system** triggering updates on complaint status, assignments, and ratings
+- **Runtime**: Node.js
+- **Database**: Embedded SQLite using `node:sqlite` (`cleen.db`) with WAL mode
+- **Server Framework**: Express.js REST API
+- **Auth**: JWT (JSON Web Tokens) with 7-day expiration + Bcrypt password hashing
+- **Media Uploads**: Multer disk storage storing before/after photos in `server/uploads/`
+- **Notifications**: Automated in-app notification triggers on complaint assignments and status changes
 
 ### Frontend (`/src`)
-- **React 18** with **Vite**
-- **Redux Toolkit** + `createAsyncThunk` managing auth, complaints, and live notifications
-- **Tailwind CSS v4** for modern styling
-- **React Router v6** with protected route guards by user role
-- **GSAP & ScrollTrigger** animations
-- **OpenStreetMap & Geolocation API** for coordinates and map previews
+- **Framework**: React 18 + Vite
+- **Styling**: Tailwind CSS v4
+- **State Management**: Redux Toolkit (Async Thunks) for complaints, auth, and notifications
+- **Routing**: React Router v6 with role-based `ProtectedRoute` guards
+- **Animations & Carousels**: GSAP, ScrollTrigger, Swiper
+- **Maps**: OpenStreetMap integration with browser Geolocation API
 
 ---
 
@@ -55,16 +101,22 @@ Use any of these pre-seeded accounts to explore the different roles:
 ```
 cleen-street/
 ├── server/
-│   ├── index.js          # Express API endpoints & file upload handling
+│   ├── index.js          # Express API server & routes
 │   ├── db.js             # SQLite schema, tables & initial seeds
-│   ├── middleware.js     # JWT verification & role-based route protection
-│   ├── package.json      # Server dependencies
-│   └── uploads/          # Uploaded before/after complaint photos
+│   ├── middleware.js     # JWT verification & role authorization
+│   ├── package.json      # Backend dependencies
+│   └── uploads/          # Uploaded complaint before/after photos
 ├── src/
-│   ├── components/       # UI elements (Navbar, ComplaintCard, Timeline, etc.)
-│   ├── pages/            # Page views (Home, Report, Track, Dashboard, Admin, Profile)
+│   ├── components/       # Reusable UI (Navbar, ComplaintCard, Timeline, etc.)
+│   ├── pages/            # Views (Home, Report, Track, Dashboard, Admin, Profile)
 │   ├── store/            # Redux slices (authSlice, complaintsSlice, notificationsSlice)
 │   └── lib/              # API client (api.js), utils & GSAP setup
-├── start.sh              # Unified launcher for API + Frontend
+├── start.sh              # Unified dev runner
+├── vite.config.js        # Vite config with reverse proxy & tunnel support
 └── README.md
 ```
+
+---
+
+## 📜 License
+MIT License. Open source and ready to customize for your community or municipality.

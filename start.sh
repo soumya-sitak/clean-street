@@ -1,11 +1,23 @@
 #!/usr/bin/env bash
 # Run both the API server and the Vite dev server together.
 set -e
-export NVM_DIR="$HOME/.nvm"
-source "$NVM_DIR/nvm.sh"
+
+# Load nvm if available
+if [ -s "$HOME/.nvm/nvm.sh" ]; then
+  export NVM_DIR="$HOME/.nvm"
+  source "$NVM_DIR/nvm.sh"
+elif [ -s "/usr/local/opt/nvm/nvm.sh" ]; then
+  source "/usr/local/opt/nvm/nvm.sh"
+fi
 
 ROOT="$(cd "$(dirname "$0")" && pwd)"
 SERVER_DIR="$ROOT/server"
+
+# Check Node.js
+if ! command -v node >/dev/null 2>&1; then
+  echo "❌ Node.js is not installed. Please install Node.js (v20+ recommended)."
+  exit 1
+fi
 
 # Install server deps
 if [ ! -d "$SERVER_DIR/node_modules" ]; then
