@@ -6,6 +6,43 @@ function getToken() {
   return localStorage.getItem('cs_token') || '';
 }
 
+async function compressImageFile(file) {
+  if (!(file instanceof File) || !file.type.startsWith('image/') || file.size <= 550_000) {
+    return file;
+  }
+  try {
+    const bitmap = await createImageBitmap(file);
+    const maxDim = 1280;
+    const scale = Math.min(1, maxDim / Math.max(bitmap.width, bitmap.height));
+    const width = Math.max(1, Math.round(bitmap.width * scale));
+    const height = Math.max(1, Math.round(bitmap.height * scale));
+    const canvas = document.createElement('canvas');
+    canvas.width = width;
+    canvas.height = height;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return file;
+    ctx.drawImage(bitmap, 0, 0, width, height);
+    const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.8));
+    if (!blob || blob.size >= file.size) return file;
+    const name = file.name.replace(/\.[^.]+$/, '') + '.jpg';
+    return new File([blob], name, { type: 'image/jpeg' });
+  } catch {
+    return file;
+  }
+}
+
+async function prepareFormData(fd) {
+  const next = new FormData();
+  for (const [k, v] of fd.entries()) {
+    if ((k === 'image' || k === 'afterImage') && v instanceof File) {
+      next.append(k, await compressImageFile(v));
+    } else {
+      next.append(k, v);
+    }
+  }
+  return next;
+}
+
 async function request(method, path, body, isMultipart = false) {
   const headers = {};
   const token = getToken();
@@ -13,7 +50,7 @@ async function request(method, path, body, isMultipart = false) {
 
   let bodyPayload;
   if (isMultipart) {
-    bodyPayload = body; // FormData
+    bodyPayload = await prepareFormData(body);
   } else if (body) {
     headers['Content-Type'] = 'application/json';
     bodyPayload = JSON.stringify(body);
