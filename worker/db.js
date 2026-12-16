@@ -74,6 +74,13 @@ const SCHEMA_STATEMENTS = [
 ];
 
 async function runSchemaAndSeed(db) {
+  try {
+    const fastCheck = await db.prepare('SELECT 1 AS ok FROM users LIMIT 1').first();
+    if (fastCheck?.ok === 1) return;
+  } catch {
+    // Table does not exist yet; proceed with schema creation & seeding
+  }
+
   await db.batch(SCHEMA_STATEMENTS.map((sql) => db.prepare(sql)));
 
   const existingUser = await db.prepare('SELECT id FROM users LIMIT 1').first();

@@ -1,23 +1,24 @@
-import { useEffect } from 'react';
+import { lazy, Suspense, useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { Routes, Route, useLocation } from 'react-router-dom';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import ProtectedRoute from './components/ProtectedRoute';
 import Home from './pages/Home';
-import About from './pages/About';
-import Auth from './pages/Auth';
-import ReportIssue from './pages/ReportIssue';
-import ExploreIssues from './pages/ExploreIssues';
-import ComplaintDetails from './pages/ComplaintDetails';
-import TrackComplaint from './pages/TrackComplaint';
-import CitizenDashboard from './pages/CitizenDashboard';
-import AdminOverview from './pages/AdminOverview';
-import ManageComplaints from './pages/ManageComplaints';
-import Profile from './pages/Profile';
 import { fetchComplaints } from './store/complaintsSlice';
 import { fetchNotifications } from './store/notificationsSlice';
 import { fetchUsersThunk } from './store/authSlice';
+
+const About = lazy(() => import('./pages/About'));
+const Auth = lazy(() => import('./pages/Auth'));
+const ReportIssue = lazy(() => import('./pages/ReportIssue'));
+const ExploreIssues = lazy(() => import('./pages/ExploreIssues'));
+const ComplaintDetails = lazy(() => import('./pages/ComplaintDetails'));
+const TrackComplaint = lazy(() => import('./pages/TrackComplaint'));
+const CitizenDashboard = lazy(() => import('./pages/CitizenDashboard'));
+const AdminOverview = lazy(() => import('./pages/AdminOverview'));
+const ManageComplaints = lazy(() => import('./pages/ManageComplaints'));
+const Profile = lazy(() => import('./pages/Profile'));
 
 export default function App() {
   const { pathname } = useLocation();
@@ -37,20 +38,22 @@ export default function App() {
     <div className="flex min-h-screen flex-col">
       <Navbar />
       <main className="flex-1">
-        <Routes>
-          <Route path="/" element={<Home />} />
-          <Route path="/about" element={<About />} />
-          <Route path="/auth" element={<Auth />} />
-          <Route path="/explore" element={<ExploreIssues />} />
-          <Route path="/complaint/:id" element={<ComplaintDetails />} />
-          <Route path="/track" element={<TrackComplaint />} />
-          <Route path="/report" element={<ProtectedRoute><ReportIssue /></ProtectedRoute>} />
-          <Route path="/dashboard" element={<ProtectedRoute><CitizenDashboard /></ProtectedRoute>} />
-          <Route path="/profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
-          <Route path="/admin" element={<ProtectedRoute roles={['admin']}><AdminOverview /></ProtectedRoute>} />
-          <Route path="/admin/complaints" element={<ProtectedRoute roles={['admin']}><ManageComplaints /></ProtectedRoute>} />
-          <Route path="*" element={<div className="py-32 text-center"><h1 className="text-4xl font-extrabold">Page not found</h1></div>} />
-        </Routes>
+        <Suspense fallback={<div className="py-24 text-center text-asphalt/60">Loading…</div>}>
+          <Routes>
+            <Route path="/" element={<Home />} />
+            <Route path="/about" element={<About />} />
+            <Route path="/auth" element={<Auth />} />
+            <Route path="/explore" element={<ExploreIssues />} />
+            <Route path="/complaint/:id" element={<ComplaintDetails />} />
+            <Route path="/track" element={<TrackComplaint />} />
+            <Route path="/report" element={<ProtectedRoute><ReportIssue /></ProtectedRoute>} />
+            <Route path="/dashboard" element={<ProtectedRoute><CitizenDashboard /></ProtectedRoute>} />
+            <Route path="/profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
+            <Route path="/admin" element={<ProtectedRoute roles={['admin']}><AdminOverview /></ProtectedRoute>} />
+            <Route path="/admin/complaints" element={<ProtectedRoute roles={['admin']}><ManageComplaints /></ProtectedRoute>} />
+            <Route path="*" element={<div className="py-32 text-center"><h1 className="text-4xl font-extrabold">Page not found</h1></div>} />
+          </Routes>
+        </Suspense>
       </main>
       <Footer />
     </div>
