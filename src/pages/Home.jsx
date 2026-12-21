@@ -80,7 +80,11 @@ export default function Home() {
             </div>
             <div className="relative hidden md:block">
               <div className="h-card float card mx-auto max-w-sm overflow-hidden text-asphalt">
-                <div className="grid h-40 place-items-center bg-gradient-to-br from-amber-100 to-amber-200"><Camera className="h-12 w-12 text-amber-700/60" /></div>
+                <img
+                  src="/images/hero-issue.jpg"
+                  alt="Overflowing bin near the market"
+                  className="h-44 w-full object-cover"
+                />
                 <div className="space-y-2 p-4">
                   <p className="font-display text-lg font-bold">Overflowing bin near the market</p>
                   <p className="flex items-center gap-1 text-sm text-asphalt/60"><MapPin size={14} /> Gandhi Market Road</p>
